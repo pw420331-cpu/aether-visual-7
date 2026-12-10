@@ -51,11 +51,3 @@ Projekt zawiera workflow `.github/workflows/build.yml`. Po wrzuceniu projektu na
 6. Rozpakuj pobrane archiwum. Plik `aether-visuals-1.2.0.jar` skopiuj do folderu `.minecraft/mods`.
 
 Workflow kompiluje projekt na GitHub-hosted runnerze z Java 21 i Gradle 8.10.2. Zielony status potwierdza kompilację; po pierwszym uruchomieniu sprawdź moda w osobnym profilu Minecraft 1.21.1 z Fabric API.
-
-
-## Version 1.3.0 - Dark Purple UI refresh
-
-- Rebuilt the settings screen with a responsive sidebar and separate Visuals / HUD pages.
-- Added compact toggle rows, clearer descriptions, density and theme controls.
-- Refreshed the in-game HUD with a dark panel, violet accent rail, active-effect count and FPS.
-- Existing visual effects and saved configuration keys are preserved.
