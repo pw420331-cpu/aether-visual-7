@@ -173,17 +173,33 @@ public final class AetherVisualsClient implements ClientModInitializer {
             int alpha = Math.min(42, client.player.hurtTime * 5);
             context.fill(0, 0, context.getScaledWindowWidth(), context.getScaledWindowHeight(), (alpha << 24) | 0x00A34F76);
         }
-        int panel = 0xD9141724;
-        int accent = CONFIG.softTheme ? 0xFF9B83FF : 0xFF57D9D0;
-        context.fill(x, y, x + 154, y + 46, panel);
-        context.fill(x, y, x + 2, y + 46, accent);
-        context.fill(x + 10, y + 34, x + 144, y + 35, 0x553F4055);
-        context.drawTextWithShadow(client.textRenderer, Text.literal("AETHER  /  VISUALS"), x + 10, y + 7, 0xFFF2F0FF);
-        String active = (CONFIG.targetAura ? "AURA " : "") + (CONFIG.targetRing3d ? "TARGET " : "")
-                + (CONFIG.hitParticles ? "HIT " : "") + (CONFIG.jumpCircle ? "JUMP " : "")
-                + (CONFIG.chinaHat ? "HAT" : "");
-        if (active.isBlank()) active = "NO EFFECTS";
-        context.drawText(client.textRenderer, Text.literal(active), x + 10, y + 21, accent, false);
-        context.drawText(client.textRenderer, Text.literal(client.getCurrentFps() + " FPS"), x + 104, y + 21, 0xFFB8B8C9, false);
+
+        int width = 178;
+        int height = 52;
+        int accent = CONFIG.softTheme ? 0xFFAA8BFF : 0xFF57D9D0;
+        int muted = 0xFFB7B1C8;
+        // Subtle shadow, dark surface and a slim accent rail.
+        context.fill(x + 2, y + 2, x + width + 2, y + height + 2, 0x55000000);
+        context.fill(x, y, x + width, y + height, 0xE90E0C17);
+        context.fill(x, y, x + 3, y + height, accent);
+        context.fill(x + 11, y + 28, x + width - 10, y + 29, 0x553D354F);
+
+        context.drawTextWithShadow(client.textRenderer, Text.literal("AETHER"), x + 11, y + 7, 0xFFF4F0FF);
+        context.drawText(client.textRenderer, Text.literal("VISUALS"), x + 52, y + 8, accent, false);
+        context.drawText(client.textRenderer, Text.literal("CLIENT OVERLAY"), x + 11, y + 19, muted, false);
+
+        int active = 0;
+        if (CONFIG.movementTrail) active++;
+        if (CONFIG.targetAura) active++;
+        if (CONFIG.hitParticles) active++;
+        if (CONFIG.jumpCircle) active++;
+        if (CONFIG.targetRing3d) active++;
+        if (CONFIG.chinaHat) active++;
+        if (CONFIG.orbitingStars) active++;
+        context.fill(x + 11, y + 36, x + 16, y + 41, active > 0 ? 0xFF8FE0B8 : 0xFF777184);
+        context.drawText(client.textRenderer, Text.literal(active + " EFFECTS"), x + 21, y + 34, muted, false);
+        String fps = client.getCurrentFps() + " FPS";
+        context.drawText(client.textRenderer, Text.literal(fps), x + width - 11 - client.textRenderer.getWidth(fps), y + 34, accent, false);
     }
+
 }
