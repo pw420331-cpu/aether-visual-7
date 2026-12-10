@@ -169,14 +169,16 @@ public final class AetherVisualsClient implements ClientModInitializer {
     private static void renderHud(MinecraftClient client, net.minecraft.client.gui.DrawContext context) {
         if (!CONFIG.hud || client.player == null || client.options.hudHidden) return;
 
-        // Draw only at integer GUI coordinates: avoid fractional scaling that can soften text.
-        final int x = 10;
-        final int y = 10;
-        final int width = 174;
-        final int height = 48;
-        final int accent = CONFIG.softTheme ? 0xFFAA91FF : 0xFF57D9D0;
-        final int panel = 0xF20C0B14;
-        final int border = 0xFF393047;
+        // A crisp, high-contrast HUD: all geometry uses integer GUI coordinates.
+        final int x = 12;
+        final int y = 12;
+        final int width = 224;
+        final int height = 68;
+        final int accent = CONFIG.softTheme ? 0xFFB69AFF : 0xFF65E6DD;
+        final int panel = 0xF5100D1B;
+        final int edge = 0xFF51416B;
+        final int primary = 0xFFFFFFFF;
+        final int secondary = 0xFFD4CDE2;
 
         if (CONFIG.damageTint && client.player.hurtTime > 0) {
             int alpha = Math.min(42, client.player.hurtTime * 5);
@@ -184,30 +186,48 @@ public final class AetherVisualsClient implements ClientModInitializer {
                     (alpha << 24) | 0x00A34F76);
         }
 
-        // High-contrast, pixel-aligned panel with a one-pixel accent and border.
+        // Layered panel, subtle outline and a strong accent rail.
+        context.fill(x + 2, y + 2, x + width + 2, y + height + 2, 0x70000000);
         context.fill(x, y, x + width, y + height, panel);
-        context.fill(x, y, x + width, y + 1, border);
-        context.fill(x, y + height - 1, x + width, y + height, border);
-        context.fill(x, y, x + 1, y + height, border);
-        context.fill(x + width - 1, y, x + width, y + height, border);
-        context.fill(x, y, x + 3, y + height, accent);
+        context.fill(x, y, x + width, y + 1, edge);
+        context.fill(x, y + height - 1, x + width, y + height, edge);
+        context.fill(x, y, x + 1, y + height, edge);
+        context.fill(x + width - 1, y, x + width, y + height, edge);
+        context.fill(x, y, x + 4, y + height, accent);
 
-        context.drawText(client.textRenderer, Text.literal("AETHER VISUALS"),
-                x + 11, y + 8, 0xFFFFFFFF, false);
+        // Brand and live status.
+        context.drawText(client.textRenderer, Text.literal("AETHER"),
+                x + 13, y + 9, primary, false);
+        context.drawText(client.textRenderer, Text.literal("VISUALS CLIENT"),
+                x + 52, y + 10, secondary, false);
+        context.fill(x + 13, y + 23, x + width - 13, y + 24, 0xFF40334F);
 
-        String active = (CONFIG.targetAura ? "AURA  " : "")
-                + (CONFIG.targetRing3d ? "TARGET  " : "")
-                + (CONFIG.hitParticles ? "HIT  " : "")
-                + (CONFIG.jumpCircle ? "JUMP  " : "")
-                + (CONFIG.chinaHat ? "HAT" : "");
-        if (active.isBlank()) active = "NO EFFECTS";
+        int enabled = 0;
+        if (CONFIG.targetAura) enabled++;
+        if (CONFIG.targetRing3d) enabled++;
+        if (CONFIG.hitParticles) enabled++;
+        if (CONFIG.jumpCircle) enabled++;
+        if (CONFIG.chinaHat) enabled++;
+        if (CONFIG.orbitingStars) enabled++;
+        if (CONFIG.movementTrail) enabled++;
 
-        context.fill(x + 10, y + 21, x + width - 10, y + 22, 0xFF393047);
-        context.drawText(client.textRenderer, Text.literal(active),
-                x + 11, y + 28, accent, false);
-        String fps = client.getCurrentFps() + " FPS";
-        int fpsWidth = client.textRenderer.getWidth(fps);
-        context.drawText(client.textRenderer, Text.literal(fps),
-                x + width - fpsWidth - 10, y + 28, 0xFFE6E1F2, false);
+        String status = enabled == 0 ? "READY  •  NO EFFECTS ACTIVE"
+                : "ACTIVE VISUALS  •  " + enabled;
+        context.drawText(client.textRenderer, Text.literal(status),
+                x + 13, y + 31, accent, false);
+
+        // FPS is separated into its own high-contrast block for quick reading.
+        int fps = client.getCurrentFps();
+        String fpsValue = fps + " FPS";
+        int fpsWidth = client.textRenderer.getWidth(fpsValue);
+        context.fill(x + width - fpsWidth - 24, y + 43,
+                x + width - 12, y + 59, 0xFF292039);
+        context.fill(x + width - fpsWidth - 24, y + 43,
+                x + width - 22, y + 59, accent);
+        context.drawText(client.textRenderer, Text.literal(fpsValue),
+                x + width - fpsWidth - 19, y + 47, primary, false);
+
+        context.drawText(client.textRenderer, Text.literal("DARK PURPLE"),
+                x + 13, y + 49, secondary, false);
     }
 }
